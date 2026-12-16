@@ -54,6 +54,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 // m68k_emu_glue.c
 void tndo_m68k_glue_saved_regs(unsigned int out[16]);
+void tndo_m68k_glue_fpu_reset(void);
+void tndo_m68k_glue_set_fp(int i, unsigned long long bits);
+unsigned long long tndo_m68k_glue_get_fp(int i);
+void tndo_m68k_glue_get_fp_raw(int i, unsigned short *high,
+                               unsigned long long *low);
 
 // AddressSanitizer: the fast and chip arenas are poisoned except for live
 // allocations, so ASan catches host C overflows between 68k buffers. The
@@ -309,6 +314,11 @@ static void capture_regs(tndo_m68k_result *r, int mid_instruction) {
       r->regs.d[i] = m68k_get_reg(NULL, (m68k_register_t)(M68K_REG_D0 + i));
       r->regs.a[i] = m68k_get_reg(NULL, (m68k_register_t)(M68K_REG_A0 + i));
     }
+  }
+  // The FP registers as they are now.
+  for (int i = 0; i < 8; i++) {
+    unsigned long long bits = tndo_m68k_glue_get_fp(i);
+    memcpy(&r->regs.fp[i], &bits, sizeof(bits));
   }
   r->sr = m68k_get_reg(NULL, M68K_REG_SR);
   if (r->sr & 0x2000) {
@@ -648,9 +658,12 @@ static void host_call(uint32_t pc) {
   }
 
   tndo_m68k_regs regs;
+  unsigned long long fp_before[8];
   for (int i = 0; i < 8; i++) {
     regs.d[i] = m68k_get_reg(NULL, (m68k_register_t)(M68K_REG_D0 + i));
     regs.a[i] = m68k_get_reg(NULL, (m68k_register_t)(M68K_REG_A0 + i));
+    fp_before[i] = tndo_m68k_glue_get_fp(i);
+    memcpy(&regs.fp[i], &fp_before[i], sizeof(double));
   }
   uint32_t sp = regs.a[7];
   fn(&regs, user);
@@ -658,6 +671,13 @@ static void host_call(uint32_t pc) {
     m68k_set_reg((m68k_register_t)(M68K_REG_D0 + i), regs.d[i]);
   for (int i = 0; i < 7; i++)
     m68k_set_reg((m68k_register_t)(M68K_REG_A0 + i), regs.a[i]);
+  // Only the FP registers the host function changed.
+  for (int i = 0; i < 8; i++) {
+    unsigned long long bits;
+    memcpy(&bits, &regs.fp[i], sizeof(bits));
+    if (bits != fp_before[i])
+      tndo_m68k_glue_set_fp(i, bits);
+  }
 
   if (!find_ram(sp, 4)) {
     fault(TNDO_M68K_BUS_ERROR, 0, sp, 4, 0,
@@ -996,11 +1016,36 @@ uint32_t tndo_m68k_load_code(const void *code, uint32_t len,
 // Calls.
 // ---------------------------------------------------------------------------
 
+double tndo_m68k_fp_poison(void) {
+  unsigned long long bits = TNDO_M68K_FP_POISON;
+  double v;
+  memcpy(&v, &bits, sizeof(v));
+  return v;
+}
+
+int tndo_m68k_is_fp_poison(double v) {
+  unsigned long long bits;
+  memcpy(&bits, &v, sizeof(bits));
+  return bits == TNDO_M68K_FP_POISON;
+}
+
 void tndo_m68k_regs_init(tndo_m68k_regs *regs) {
   for (int i = 0; i < 8; i++) {
     regs->d[i] = TNDO_M68K_POISON;
     regs->a[i] = TNDO_M68K_POISON;
+    regs->fp[i] = tndo_m68k_fp_poison();
   }
+}
+
+// fp2-fp7 at the start of a call, all 80 bits, for check_abi().
+typedef struct {
+  unsigned short high[8];
+  unsigned long long low[8];
+} fp_snapshot;
+
+static void fp_snapshot_take(fp_snapshot *s) {
+  for (int i = 0; i < 8; i++)
+    tndo_m68k_glue_get_fp_raw(i, &s->high[i], &s->low[i]);
 }
 
 static tndo_m68k_status bad_call(tndo_m68k_result *res, const char *msg) {
@@ -1017,8 +1062,9 @@ static void copy_trace(tndo_m68k_result *res) {
 }
 
 static void check_abi(tndo_m68k_result *res, const tndo_m68k_regs *in,
-                      uint32_t entry_sp) {
+                      const fp_snapshot *fp_in, uint32_t entry_sp) {
   uint32_t clobbered = 0;
+  fp_snapshot fp_out;
   for (int i = 2; i < 8; i++) {
     if (res->regs.d[i] != in->d[i])
       clobbered |= 1u << i;
@@ -1027,16 +1073,21 @@ static void check_abi(tndo_m68k_result *res, const tndo_m68k_regs *in,
     if (res->regs.a[i] != in->a[i])
       clobbered |= 1u << (8 + i);
   }
+  fp_snapshot_take(&fp_out);
+  for (int i = 2; i < 8; i++) {
+    if (fp_out.high[i] != fp_in->high[i] || fp_out.low[i] != fp_in->low[i])
+      clobbered |= 1u << (16 + i);
+  }
   uint32_t expected_sp = entry_sp + 4;
   if (!clobbered && res->regs.a[7] == expected_sp)
     return;
 
-  char list[64] = "";
+  char list[128] = "";
   int len = 0;
-  for (int i = 0; i < 16; i++) {
+  for (int i = 0; i < 24; i++) {
     if (clobbered & (1u << i))
-      len += snprintf(list + len, sizeof(list) - len, "%s%c%d",
-                      len ? "," : "", i < 8 ? 'd' : 'a', i & 7);
+      len += snprintf(list + len, sizeof(list) - len, "%s%s%d",
+                      len ? "," : "", i < 8 ? "d" : i < 16 ? "a" : "fp", i & 7);
   }
   res->status = TNDO_M68K_ABI_VIOLATION;
   res->abi_clobbered = clobbered;
@@ -1111,6 +1162,14 @@ tndo_m68k_status tndo_m68k_call(uint32_t entry, tndo_m68k_regs *io,
     m68k_set_reg((m68k_register_t)(M68K_REG_D0 + i), in.d[i]);
   for (int i = 0; i < 7; i++)
     m68k_set_reg((m68k_register_t)(M68K_REG_A0 + i), in.a[i]);
+  tndo_m68k_glue_fpu_reset();
+  for (int i = 0; i < 8; i++) {
+    unsigned long long bits;
+    memcpy(&bits, &in.fp[i], sizeof(bits));
+    tndo_m68k_glue_set_fp(i, bits);
+  }
+  fp_snapshot fp_in;
+  fp_snapshot_take(&fp_in);
   m68k_set_reg(M68K_REG_PC, entry);
 
   uint64_t cycles = 0;
@@ -1133,7 +1192,7 @@ tndo_m68k_status tndo_m68k_call(uint32_t entry, tndo_m68k_regs *io,
     capture_regs(res, 0);
     res->d0 = res->regs.d[0];
     if (g.cfg.abi_check)
-      check_abi(res, &in, entry_sp);
+      check_abi(res, &in, &fp_in, entry_sp);
     if (io)
       *io = res->regs;
   }
@@ -1224,6 +1283,16 @@ void tndo_m68k_report(const tndo_m68k_result *res, FILE *out) {
     fputc('\n', out);
   }
   fprintf(out, "    SR=%04X\n", res->sr & 0xFFFF);
+  for (int row = 0; row < 2; row++) {
+    fprintf(out, "   ");
+    for (int i = row * 4; i < row * 4 + 4; i++) {
+      if (tndo_m68k_is_fp_poison(res->regs.fp[i]))
+        fprintf(out, " FP%d=%-14s", i, "(poison)");
+      else
+        fprintf(out, " FP%d=%-14.8g", i, res->regs.fp[i]);
+    }
+    fputc('\n', out);
+  }
 
   // Best effort backtrace: return addresses on the stack that point into
   // code, up to the host caller's sentinel.
