@@ -113,6 +113,20 @@ When the routine returns, `r` holds the output registers and `res` the return va
 
 `tndo_m68k_regs_init()` fills every register with `$BADC0DED`, so a register you forgot to set shows up immediately in the report. The upper half of a register that is only written with `.w` operations keeps the pattern, as in `D2=BADC013F` in the report below.
 
+### FP registers
+
+`tndo_m68k_regs` also holds `fp0-fp7`, as doubles in `r.fp[]`, for routines that take or return floating point values in FPU registers:
+
+```c
+tndo_m68k_regs_init(&r);
+r.a[0] = tndo_m68k_addr_or_die(samples);
+r.d[0] = n;
+r.fp[0] = gain;
+tndo_m68k_call_or_die(entry, &r);
+```
+
+Double values go into the corresponding 80-bit register. The returned value is rounded to the nearest double. `tndo_m68k_regs_init()` fills them with NaN, and they are checked again when the function returns. If any of the registers was not preserved, the report will show an error message. Every call starts with FPCR, FPSR and FPIAR set to 0, which is round to nearest, extended precision. To comply with the AmigaOS ABI, `fp0`/`fp1` are scratch and `fp2-fp7` must be preserved. A host function bound with `tndo_m68k_bind()` also gets the FP registers.
+
 The cleanest way to keep your effect code unchanged is a host function with the same name and signature as the assembler routine, which does the conversions and the call. The zoom example uses this approach in `zoom_68k.c`, and includes `zoom_inner.h` for both targets:
 
 ```c
@@ -142,7 +156,7 @@ Every memory access is checked, and a failing call returns one of these statuses
 | `ODD_PC` | Jump to an odd address. |
 | `EXCEPTION` | Illegal instruction, division by zero, `trap`, `chk`... |
 | `TIMEOUT` | The call ran for more than 100 million instructions (an infinite loop). |
-| `ABI_VIOLATION` | The routine returned with `d2-d7/a2-a6` changed or the stack unbalanced. |
+| `ABI_VIOLATION` | The routine returned with `d2-d7/a2-a6` or `fp2-fp7` changed, or the stack unbalanced. |
 | `UNRESOLVED` | The code used an external symbol (`xref`) that nobody defined. |
 
 This is the report the `emulated_68k` example prints when you press B. It runs the plasma on a buffer that is one line too short:
@@ -220,6 +234,7 @@ Limitations
 -----------
 
 * The emulator is a 68040. It runs some instructions that the 060 traps to software, such as `movep` and 64-bit `mulu.l`/`divu.l`. FPU support is Musashi's, which doesn't cover every instruction.
+* Musashi rounds the single and double precision forms (`fsadd`, `fdmul`...) by converting the 80-bit result to a host `double` and then to `float`. That ignores the rounding mode in FPCR, and the two steps can round a halfway case differently from a real 060. Compare floating point results with a tolerance, not bit for bit.
 * There is no AmigaOS and there are no custom chips. Routines must be pure computation on memory: inner loops, c2p, decompressors.
 * The small data model (`a4`-relative `near` data) isn't supported.
 * Calls can't be nested: a host function called from 68k code can't call back into the 68k.

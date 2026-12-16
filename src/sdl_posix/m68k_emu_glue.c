@@ -35,3 +35,29 @@ void tndo_m68k_glue_saved_regs(unsigned int out[16]) {
     out[i] = REG_DA_SAVE[i];
   }
 }
+
+void tndo_m68k_glue_fpu_reset(void) {
+  REG_FPCR = 0;
+  REG_FPSR = 0;
+  REG_FPIAR = 0;
+  float_rounding_mode = float_round_nearest_even;
+}
+
+void tndo_m68k_glue_set_fp(int i, unsigned long long bits) {
+  REG_FP[i] = float64_to_floatx80((float64)bits);
+}
+
+unsigned long long tndo_m68k_glue_get_fp(int i) {
+  int8 mode = float_rounding_mode;
+  float_rounding_mode = float_round_nearest_even;
+  float64 v = floatx80_to_float64(REG_FP[i]);
+  float_rounding_mode = mode;
+  return (unsigned long long)v;
+}
+
+// fp<i>'s 80 bits, to check it is preserved exactly.
+void tndo_m68k_glue_get_fp_raw(int i, unsigned short *high,
+                               unsigned long long *low) {
+  *high = REG_FP[i].high;
+  *low = REG_FP[i].low;
+}
