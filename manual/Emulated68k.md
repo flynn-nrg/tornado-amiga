@@ -125,7 +125,7 @@ r.fp[0] = gain;
 tndo_m68k_call_or_die(entry, &r);
 ```
 
-A double goes into the 80-bit register. The returned value is rounded to the nearest double. `tndo_m68k_regs_init()` fills them with NaN, and checked again when the function returns.If any of the registers was not preserved, the report will show an error message. Every call starts with FPCR, FPSR and FPIAR at 0, which is round to nearest, extended precision. As in the AmigaOS ABI, `fp0`/`fp1` are scratch and `fp2-fp7` must be preserved. A host function bound with `tndo_m68k_bind()` also gets the FP registers.
+Double values go into the corresponding 80-bit register. The returned value is rounded to the nearest double. `tndo_m68k_regs_init()` fills them with NaN, and they are checked again when the function returns. If any of the registers was not preserved, the report will show an error message. Every call starts with FPCR, FPSR and FPIAR set to 0, which is round to nearest, extended precision. To comply with the AmigaOS ABI, `fp0`/`fp1` are scratch and `fp2-fp7` must be preserved. A host function bound with `tndo_m68k_bind()` also gets the FP registers.
 
 The cleanest way to keep your effect code unchanged is a host function with the same name and signature as the assembler routine, which does the conversions and the call. The zoom example uses this approach in `zoom_68k.c`, and includes `zoom_inner.h` for both targets:
 
