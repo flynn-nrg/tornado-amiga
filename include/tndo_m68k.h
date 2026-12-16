@@ -70,7 +70,7 @@ extern "C" {
 
 // Unused input registers are filled with this, see tndo_m68k_regs_init().
 #define TNDO_M68K_POISON 0xBADC0DEDu
-// Unised FP registers are set to NaN (see tndo_m68k_fp_poison()).
+// Unused FP registers are set to NaN (see tndo_m68k_fp_poison()).
 #define TNDO_M68K_FP_POISON 0x7FFBADC0DEDBADC0ull
 
 // Where tndo_m68k_alloc() places memory.
