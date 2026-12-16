@@ -70,6 +70,8 @@ extern "C" {
 
 // Unused input registers are filled with this, see tndo_m68k_regs_init().
 #define TNDO_M68K_POISON 0xBADC0DEDu
+// Unised FP registers are set to NaN (see tndo_m68k_fp_poison()).
+#define TNDO_M68K_FP_POISON 0x7FFBADC0DEDBADC0ull
 
 // Where tndo_m68k_alloc() places memory.
 #define TNDO_M68K_FAST 0
@@ -122,6 +124,7 @@ typedef struct {
 typedef struct {
   uint32_t d[8];
   uint32_t a[8]; // a[7] is ignored on input: the emulator owns the stack.
+  double fp[8];  // fp0/fp1 are scratch registers. The rest must be saved by the callee.
 } tndo_m68k_regs;
 
 typedef enum {
@@ -155,7 +158,8 @@ typedef struct {
   int fault_size;          // 1, 2 or 4.
   int fault_write;         // 1 if the access was a write.
   int vector;              // Exception vector number, for EXCEPTION.
-  uint32_t abi_clobbered;  // ABI_VIOLATION: bit n = d<n>, bit 8+n = a<n>.
+  uint32_t abi_clobbered;  // ABI_VIOLATION: bit n = d<n>, bit 8+n = a<n>,
+                           // bit 16+n = fp<n>.
   char message[192];       // One line description.
 
   // Registers at return, or at the start of the faulting instruction.
@@ -226,11 +230,17 @@ uint32_t tndo_m68k_symbol(const char *name);
 // Writes "name+$off" (or the bare address) into buf.
 void tndo_m68k_symbolize(uint32_t addr, char *buf, int buflen);
 
-// Calls. Fills every register with TNDO_M68K_POISON.
+// Calls. Fills every register with TNDO_M68K_POISON, and fp0-fp7 with the
+// TNDO_M68K_FP_POISON NaN.
 void tndo_m68k_regs_init(tndo_m68k_regs *regs);
+// The TNDO_M68K_FP_POISON NaN as a double, and whether a double is it.
+double tndo_m68k_fp_poison(void);
+int tndo_m68k_is_fp_poison(double v);
 
 // Runs the 68k routine at 'entry' until it returns with rts. 'io' holds the
-// input registers and receives the output registers (it can be NULL).
+// input registers and receives the output registers (it can be NULL). Each
+// call starts with FPCR, FPSR and FPIAR at 0. Round to nearest, extended
+// precision, no exceptions enabled.
 // 'stack_args' are optional 32-bit C ABI arguments, pushed right to left.
 tndo_m68k_status tndo_m68k_call(uint32_t entry, tndo_m68k_regs *io,
                                 const uint32_t *stack_args, int nargs,

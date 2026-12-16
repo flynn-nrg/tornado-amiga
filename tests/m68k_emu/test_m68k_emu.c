@@ -341,6 +341,57 @@ static void test_policies(void) {
         "call before init");
 }
 
+// FP registers in and out of calls, and the fp2-fp7 ABI check.
+static void test_fp(void) {
+  tndo_m68k_result res;
+  tndo_m68k_regs r;
+
+  init(NULL);
+
+  // In and out as doubles.
+  tndo_m68k_regs_init(&r);
+  r.fp[0] = 1.1;
+  r.fp[1] = 2.25;
+  run("fpadd", &r, TNDO_M68K_OK, &res);
+  CHECK(r.fp[0] == 1.1 + 2.25, "fpadd: fp0=%.17g", r.fp[0]);
+  CHECK(res.regs.fp[0] == r.fp[0], "fpadd: result regs");
+  CHECK(r.fp[1] == 2.25, "fpadd: fp1=%g", r.fp[1]);
+  CHECK(tndo_m68k_is_fp_poison(r.fp[5]), "fpadd: fp5 not poison: %g",
+        r.fp[5]);
+
+  // fsadd rounds to single precision.
+  tndo_m68k_regs_init(&r);
+  r.fp[0] = 1.0;
+  r.fp[1] = 1.0 / (1 << 30);
+  run("fpsingle", &r, TNDO_M68K_OK, &res);
+  CHECK(r.fp[0] == 1.0, "fpsingle: fp0=%.17g", r.fp[0]);
+
+  // fp2 is callee-saved.
+  tndo_m68k_regs_init(&r);
+  r.fp[0] = 3.0;
+  run("fpclobber", &r, TNDO_M68K_ABI_VIOLATION, &res);
+  CHECK(res.abi_clobbered == (1u << 18), "fpclobber: clobbered=%X",
+        res.abi_clobbered);
+  CHECK(strstr(res.message, "fp2") != NULL, "fpclobber: %s", res.message);
+
+  // Saved and restored with fmovem.
+  // Unset fp2-fp7 hold the poison NaN with 80 bits of precision.
+  tndo_m68k_regs_init(&r);
+  r.fp[0] = 21.0;
+  run("fppreserve", &r, TNDO_M68K_OK, &res);
+  CHECK(r.fp[0] == 42.0, "fppreserve: fp0=%g", r.fp[0]);
+  CHECK(tndo_m68k_is_fp_poison(r.fp[7]), "fppreserve: fp7=%g", r.fp[7]);
+
+  // Every call starts with FPCR at 0.
+  tndo_m68k_regs_init(&r);
+  run("fpcr_rz", &r, TNDO_M68K_OK, &res);
+  tndo_m68k_regs_init(&r);
+  run("fpcr_get", &r, TNDO_M68K_OK, &res);
+  CHECK(res.d0 == 0, "fpcr_get: FPCR=%08X", res.d0);
+
+  tndo_m68k_shutdown();
+}
+
 // ---------------------------------------------------------------------------
 // Phase 2: hunk objects, linking and host bindings.
 // ---------------------------------------------------------------------------
@@ -650,6 +701,7 @@ int main(int argc, char **argv) {
   test_basics();
   test_faults();
   test_policies();
+  test_fp();
   test_hunks();
   test_data();
 
