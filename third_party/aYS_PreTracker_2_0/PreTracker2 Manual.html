@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreTracker 2 &mdash; User Manual</title>
+<style>
+  :root{
+    --bg:#1b2431; --panel:#222d3d; --ink:#dce4ee; --dim:#9fb0c4;
+    --acc:#7fd1ff; --acc2:#ffd166; --line:#3a4a5f; --code:#11161f;
+  }
+  html{font-size:16px;}
+  *{box-sizing:border-box;}
+  body{background:#0d1219; color:var(--ink); margin:0; line-height:1.55;
+       font-family:"Segoe UI",Tahoma,Verdana,sans-serif;}
+  .wrap{width:min(1180px, calc(100vw - 48px)); max-width:1180px; margin:0 auto; padding:24px 28px 56px;
+        background:var(--bg); counter-reset:sec;}
+  h1{font-size:2.1rem; letter-spacing:.06em; margin:1.2rem 0 .6rem;}
+  h2{font-size:1.35rem; margin:1.6rem 0 .5rem; color:var(--acc); counter-increment:sec; counter-reset:sub;}
+  h2::before{content:counter(sec) ". ";}
+  h3{font-size:1.08rem; margin:1.1rem 0 .4rem; color:var(--acc2);}
+  h3.sub{counter-increment:sub; counter-reset:subsub;}
+  h3.sub::before{content:counter(sec) "." counter(sub) ". ";}
+  h4{font-size:1.08rem; margin:1.1rem 0 .4rem; color:var(--acc2); font-style:italic;}
+  h4.subsub{counter-increment:subsub;}
+  h4.subsub::before{content:counter(sec) "." counter(sub) "." counter(subsub) ". ";}
+  p,li,td,th{font-size:.95rem;}
+  a{color:var(--acc); text-decoration:none;} a:hover{text-decoration:underline;}
+  code{font-family:"Consolas","Courier New",monospace; background:var(--code);
+       color:#e9f2ff; padding:1px 4px; border-radius:3px;}
+  pre{font-family:"Consolas","Courier New",monospace; background:var(--code);
+      color:#e9f2ff; padding:10px 14px; border:1px solid var(--line); border-radius:6px;
+      overflow-x:auto;}
+  table{border-collapse:collapse; width:100%; font-size:.9rem;}
+  th{background:var(--panel); color:var(--acc); text-align:left;}
+  td,th{border:1px solid var(--line); padding:5px 8px; vertical-align:top;}
+  tbody tr:nth-child(even){background:#1f2836;}
+  .key{display:inline-block; font-family:"Consolas",monospace; background:#2b3a4f;
+       border:1px solid var(--line); border-radius:4px; padding:1px 6px; color:#eaf2ff;}
+  .note{background:#26313f; border-left:4px solid var(--acc2); padding:8px 12px; margin:.8rem 0;}
+  .tip{background:#26313f; border-left:4px solid var(--acc); padding:8px 12px; margin:.8rem 0;}
+  .toc{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 18px;}
+  .toc>ol{margin:0; padding:0; list-style:none; counter-reset:toc;}
+  .toc>ol>li{margin:.15rem 0; font-size:.9rem; position:relative; padding-left:2.6em; counter-increment:toc;}
+  .toc>ol>li::before{content:counter(toc) ". "; white-space:pre; position:absolute; left:0; top:0; width:2.6em; text-align:right;}
+  .toc ol ol{margin:.3rem 0 .2rem 1.2rem; padding:0; list-style:none; counter-reset:sub;}
+  .toc ol ol>li{margin:.12rem 0; font-size:.85rem; position:relative; padding-left:3.4em; counter-increment:sub;}
+  .toc ol ol>li::before{content:counter(toc) "." counter(sub) ". "; white-space:pre; position:absolute; left:0; top:0; width:3.4em; text-align:right;}
+  .toc ol ol ol{margin:.25rem 0 .15rem 1.4rem; padding:0; list-style:none; counter-reset:subsub;}
+  .toc ol ol ol>li{margin:.1rem 0; font-size:.85rem; position:relative; padding-left:4.2em; counter-increment:subsub;}
+  .toc ol ol ol>li::before{content:counter(toc) "." counter(sub) "." counter(subsub) ". "; white-space:pre; position:absolute; left:0; top:0; width:4.2em; text-align:right;}
+  .hdr{border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:14px;}
+  .sec{border-top:1px solid var(--line); padding-top:14px; margin-top:22px;}
+  .small{font-size:.85rem; color:var(--dim);} .mono{font-family:"Consolas",monospace;}
+  .ops th:first-child,.ops td:first-child{width:8.5em;}
+  .ops td:first-child{white-space:nowrap;}
+  .foot{color:var(--dim); font-size:.85rem; margin-top:2rem;}
+  @media print{body{background:#fff;color:#000;} pre,code,table,.note,.tip{background:#f4f4f4;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <h1>PreTracker 2</h1>
+  <p class="small"><code>PreTracker 2.0 - &copy; 2026 Pink/aBYSs</code></p>
+</div>
+
+<div class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#install">Installation</a></li>
+    <li><a href="#interface">Interface &amp; windows</a>
+      <ol>
+        <li><a href="#scopewindow">Scope window</a></li>
+      </ol>
+    </li>
+    <li><a href="#song">The Song window</a>
+      <ol>
+        <li><a href="#pattern">Pattern editor</a>
+          <ol>
+            <li><a href="#patcmd">Pattern command reference</a></li>
+            <li><a href="#globaledge">Global Edit</a></li>
+            <li><a href="#arpeggio">Playing arpeggios</a></li>
+          </ol>
+        </li>
+        <li><a href="#sequence">Sequence editor</a></li>
+        <li><a href="#subsongs">Sub songs</a></li>
+      </ol>
+    </li>
+    <li><a href="#instrument">Instruments</a>
+      <ol>
+        <li><a href="#inscmd">Instrument command pattern</a></li>
+        <li><a href="#inscmdref">Instrument command reference</a></li>
+      </ol>
+    </li>
+    <li><a href="#waves">Waves &amp; the Wave Patch editor</a>
+      <ol>
+        <li><a href="#operators">Node reference</a></li>
+        <li><a href="#loop">Sample loop section</a></li>
+      </ol>
+    </li>
+    <li><a href="#sfx">Sound FX</a></li>
+    <li><a href="#files">Files: load, save, import, export</a></li>
+    <li><a href="#amiga">Exporting an Amiga executable</a></li>
+    <li><a href="#prefs">Preferences</a></li>
+    <li><a href="#midi">MIDI</a></li>
+    <li><a href="#keys">Keyboard shortcuts</a></li>
+    <li><a href="#tips">Workflow tips</a></li>
+    <li><a href="#credits">Credits</a></li>
+  </ol>
+</div>
+
+<div class="sec" id="overview">
+<h2 id="overview2">Overview</h2>
+<p><em>PreTracker 2</em> is a <strong>chipmusic tracker</strong>. It emulates the Paula soundchip of the
+Amiga computers and lets you compose 4&ndash;channel songs that can be replayed on Amiga hardware.</p>
+<ul>
+  <li>All samples are <strong>precalculated at startup</strong> from your &bdquo;Wave Patch&ldquo;
+      definitions. <strong>No sample data is ever loaded</strong>.</li>
+  <li>While most Amiga trackers only support 3 octaves (C&ndash;0 to B&ndash;2), PreTracker offers
+      <strong>5 octaves (C&ndash;0 to B&ndash;4)</strong>.</li>
+  <li>Whenever <code>0x</code> is written in this manual, the following number is hexadecimal.</li>
+</ul>
+<div class="note">Features marked <em>(new PT2)</em> are new in PreTracker&nbsp;2 compared to the first
+version.</div>
+</div>
+
+<div class="sec" id="install">
+<h2 id="install2">Installation</h2>
+<p>PreTracker is a native Windows executable. If it refuses to start and asks for an MSVC DLL,
+install the Microsoft runtime redistributable first:</p>
+<pre>https://aka.ms/vs/17/release/vc_redist.x86.exe</pre>
+<p>After that, just double&ndash;click the executable. Preferences are read from / written to
+<code>prefs.bin</code> next to the executable.</p>
+</div>
+
+<div class="sec" id="interface">
+<h2 id="interface2">Interface &amp; windows</h2>
+
+<h3 id="statusbar">Status bar</h3>
+<p>At the very bottom of the screen is the status bar. It contains four buttons that jump directly to
+one of the four sections of PreTracker:</p>
+<table>
+  <thead><tr><th>Button</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Song</strong></td><td>Startup view: edit patterns and select them in the sequencer.</td></tr>
+    <tr><td><strong>Instruments</strong></td><td>Set up instruments made of waves.</td></tr>
+    <tr><td><strong>Waves</strong></td><td>Create the waves (samples) for your instruments and sound fx.</td></tr>
+    <tr><td><strong>Sound Fx</strong></td><td>Same editor as &bdquo;Instruments&ldquo;, but for the sound&ndash;effect
+        instrument range used in game development.</td></tr>
+  </tbody>
+</table>
+<p>The status bar also shows the <strong>current octave</strong> (<code>OCTAVE n (F1-F4)</code>) and a
+one&ndash;line status message (for example <code>Edit Mode ON. Press Space to disable.</code>,
+<code>Playing Song... Press SPACE to stop.</code>, <code>Set Editskip: 1</code>).</p>
+
+<h3 id="windows">Window switching</h3>
+<table>
+  <thead><tr><th>Action</th><th>Keys</th></tr></thead>
+  <tbody>
+    <tr><td>Song window</td><td><span class="key">Alt+F1</span> (menu &bdquo;Window | Song&ldquo;)</td></tr>
+    <tr><td>Instruments window</td><td><span class="key">Alt+F2</span> / <span class="key">ESC</span></td></tr>
+    <tr><td>Waves window</td><td><span class="key">Alt+F3</span> / <span class="key">ESC</span> from the instrument window</td></tr>
+    <tr><td>Sound FX window</td><td>status&ndash;bar button &bdquo;Sound Fx&ldquo;, or the &bdquo;Edit Sfx&ldquo; button in the song window</td></tr>
+    <tr><td>Sequencer &harr; Pattern editor</td><td><span class="key">RETURN</span> inside the song window</td></tr>
+  </tbody>
+</table>
+
+<h3 id="scopewindow">Scope window</h3>
+<p><strong>Menu &bdquo;Prefs | Scope Window&ldquo;</strong> opens an independent second window (&bdquo;PreTracker Scope&ldquo;) next to the main window. It shows the scope views of the four channels.</p>
+<ul>
+  <li>Whether it stood open, and its size and position, are stored in the prefs &mdash; if it was open at
+      the end of the app, it is opened again at the start of the app.</li>
+</ul>
+
+<h3 id="menubar">Menu bar</h3>
+<p>The top of the screen is a menu bar. Available menus depend on the current window:</p>
+<table>
+  <thead><tr><th>Menu</th><th>Available in</th><th>Entries</th></tr></thead>
+  <tbody>
+  <tr><td><strong>Song</strong></td><td>all windows</td>
+      <td>New Song &middot; New Song (keep Instruments) &middot; Load Song <span class="key">Ctrl+L</span> &middot;
+          Save Song <span class="key">Ctrl+S</span> &middot; Save Song As... &middot; Import ProTracker &middot;
+          Import Ahx &middot; Export Wav &middot; Export Amiga Song &middot; Export Amiga Executable &middot;
+          Quit <span class="key">Alt+F4</span></td></tr>
+  <tr><td><strong>Edit</strong></td><td>all windows</td><td>Undo <span class="key">Ctrl+Z</span> &middot;
+          Redo <span class="key">Ctrl+Shift+Z</span> &middot; Global Edit</td></tr>
+  <tr><td><strong>Play</strong></td><td>song window</td>
+      <td>Play Song <span class="key">RCtrl</span> &middot;
+          Play Song from Cursor <span class="key">Shift+RCtrl</span> &middot;
+          Play Pattern <span class="key">RAlt</span> &middot; Play Pattern from Cursor <span class="key">Shift+RAlt</span> &middot;
+          Stop Song <span class="key">Space</span></td></tr>
+  <tr><td><strong>Instrument</strong></td><td>instrument / sound&ndash;fx window</td>
+      <td>Clear Instrument <span class="key">Shift+F3</span> &middot; Copy Instrument <span class="key">Shift+F4</span> &middot;
+          Paste Instrument <span class="key">Shift+F5</span></td></tr>
+  <tr><td><strong>Wave Patch</strong></td><td>waves window</td>
+      <td>Load patch &middot; Save patch &middot; Clear patch <span class="key">Shift+F3</span> &middot;
+          Copy patch <span class="key">Shift+F4</span> &middot; Paste patch <span class="key">Shift+F5</span></td></tr>
+  <tr><td><strong>Prefs</strong></td><td>song window</td>
+      <td>Full Stereo (like AMIGA) &middot; Half Stereo &middot; Mono &middot; Midi Polyphon &middot;
+          Pattern: Play from cursor &middot; Pattern: Steps in Hex &middot;
+          Pattern: Pick Instrument Auto &middot; Pattern: Compact View &middot; Pattern: Center Scroll &middot;
+          Scope Window &middot; Background Color</td></tr>
+  <tr><td><strong>Window</strong></td><td>all windows</td><td>Song <span class="key">Alt+F1</span> &middot;
+          Instruments <span class="key">Alt+F2</span> &middot; Waves <span class="key">Alt+F3</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="global">Global keys</h3>
+<table>
+  <thead><tr><th>Keys</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><span class="key">Space</span></td><td>Toggle edit mode on/off (and stop the song)</td></tr>
+    <tr><td><span class="key">Shift+Space</span></td><td>Stop song and rewind to the current step</td></tr>
+    <tr><td><span class="key">ESC</span></td><td>Switch between instrument and pattern screen</td></tr>
+    <tr><td><span class="key">RETURN</span></td><td>Switch the main window / enter edit mode</td></tr>
+    <tr><td><span class="key">F1</span>&ndash;<span class="key">F4</span></td><td>Set octave 0&ndash;3 (octave 4 is reached by transposing)</td></tr>
+    <tr><td><span class="key">Ctrl+0</span>&hellip;<span class="key">Ctrl+9</span></td><td>Set &bdquo;edit skip&ldquo; (how many steps get skipped while editing)</td></tr>
+    <tr><td><span class="key">Ctrl+RETURN</span></td><td>Play only the current step (single step)</td></tr>
+    <tr><td><span class="key">Alt+RETURN</span></td><td>Pick up the instrument that is highlighted by the cursor <em>(new PT2)</em></td></tr>
+    <tr><td><span class="key">Ctrl+Cursor Up/Down</span></td><td>Previous / next instrument</td></tr>
+    <tr><td><span class="key">Alt+Cursor Up/Down</span></td><td>Previous / next sequencer step</td></tr>
+    <tr><td><span class="key">RCtrl</span></td><td>Play song</td></tr>
+    <tr><td><span class="key">RAlt</span></td><td>Play pattern</td></tr>
+    <tr><td><span class="key">Alt+1</span>&hellip;<span class="key">Alt+4</span></td><td>Un/mute channel 1&ndash;4</td></tr>
+    <tr><td><span class="key">Alt+M</span> / <span class="key">Alt+Shift+M</span></td><td>Un/mute current channel / all channels</td></tr>
+    <tr><td>Mouse wheel</td><td>Scroll the pattern/sequencer/instrument view; zoom into waves</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="sec" id="song">
+<h2 id="song2">The Song window</h2>
+<p>When you start the program you are in the <strong>Song window</strong>. Top left is the sequence
+editor, next to it the pattern editor, plus lists of instruments and waves. On the right side are the
+play buttons and the song&ndash;setup numbers.</p>
+
+<h3 id="playbuttons">Play buttons</h3>
+<p><span class="mono">Play Song</span> &middot; <span class="mono">Play Pattern</span> &middot;
+   <span class="mono">Stop</span> &middot; <span class="mono">Edit Sfx</span> (only while in the sound&ndash;fx mode).</p>
+
+<h3 id="songnumbers">Song setup numbers</h3>
+<table>
+  <thead><tr><th>Label</th><th>Range</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SubSongs</strong></td><td>1&ndash;31</td><td>Number of sub songs in this file. All sub songs share the instruments, each has its own patterns and sequence list.</td></tr>
+    <tr><td><strong>SubSong</strong></td><td>0&hellip;SubSongs&minus;1</td><td>Sub song currently edited.</td></tr>
+    <tr><td><strong>Length</strong></td><td>1&ndash;255</td><td>Number of sequencer steps.</td></tr>
+    <tr><td><strong>Restart</strong></td><td>0&hellip;Length&minus;1</td><td>Sequencer step to jump to when the song loops.</td></tr>
+    <tr><td><strong>Steps</strong></td><td>1&ndash;128</td><td>Pattern length (steps per pattern).</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub" id="pattern">Pattern editor</h3>
+<p>If you have used any Amiga tracker you will feel at home. A step is
+<em>note &ndash; instrument &ndash; command</em> (the commands are listed in the
+<a href="#patcmd">pattern command reference</a> below):</p>
+<pre>--- -- 000     does nothing (default)
+C-1 01 000     play C-1 with instrument 1
+C-1 01 A0F     play C-1 with instrument 1, command 0xA value 0x0F</pre>
+<p>The <strong>instrument column is entered in hexadecimal</strong>, so instruments are
+<code>01</code>&ndash;<code>1F</code> and sound fx <code>21</code>&ndash;<code>3F</code>.</p>
+<p>Notes are played with the current octave (status bar, <span class="key">F1</span>&ndash;<span class="key">F4</span>).
+Typing a note also selects the current instrument, unless you hold <span class="key">Left Shift</span>
+(notes are then entered without changing the instrument of the step).</p>
+<p><strong>Note Off</strong> is entered with the backtick key <span class="key">`</span>. It
+shows as a dot in the note column, e.g. <code>[_._] -- 000</code>. It can also be typed
+directly onto an existing note <em>(new PT2)</em>.</p>
+<p>Editing is only possible in <strong>edit mode</strong>, toggled with <span class="key">Space</span>.</p>
+<h3>Keys</h3>
+<table>
+  <thead><tr><th>Keys</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><span class="key">RETURN</span></td><td>Go to the sequence editor</td></tr>
+    <tr><td><span class="key">1</span> / <span class="key">`</span></td><td>Insert Note&ndash;Off</td></tr>
+    <tr><td><span class="key">Shift+Return</span></td><td>Mark this step as arpeggio (toggle)</td></tr>
+    <tr><td><span class="key">Right Shift + notes</span></td><td>Enter an arpeggio directly</td></tr>
+    <tr><td><span class="key">Ctrl+Return</span></td><td>Play the current step only</td></tr>
+    <tr><td><span class="key">Ctrl+0..9</span></td><td>Set edit skip (steps skipped per edit)</td></tr>
+    <tr><td><span class="key">Cursor Up/Down</span></td><td>Step up / down</td></tr>
+    <tr><td><span class="key">Page Up/Down</span></td><td>16 steps up / down</td></tr>
+    <tr><td><span class="key">Home</span> / <span class="key">End</span></td><td>Jump to step 0 / last step</td></tr>
+    <tr><td><span class="key">Tab</span> / <span class="key">Shift+Tab</span></td><td>Next / previous channel</td></tr>
+    <tr><td><span class="key">Ctrl+Cursor Left/Right</span></td><td>Change the selected pattern number</td></tr>
+    <tr><td><span class="key">Shift+Cursor Down/Up</span></td><td>Mark rows</td></tr>
+    <tr><td><span class="key">Shift+Cursor Left/Right</span></td><td>Mark channels: the row stays, the channel range grows left / right</td></tr>
+    <tr><td><span class="key">Alt+Left/Right</span></td><td>Swap sequencer entry to the left / right</td></tr>
+    <tr><td><span class="key">Insert</span></td><td>Insert an empty step</td></tr>
+    <tr><td><span class="key">Backspace</span></td><td>Remove the current step (pull rest up)</td></tr>
+    <tr><td><span class="key">Delete</span></td><td>Erase note (and instrument)</td></tr>
+    <tr><td><span class="key">Ctrl+Delete</span></td><td>Erase command (clears the marked rows and channels when a block is marked)</td></tr>
+    <tr><td><span class="key">Shift+Delete</span></td><td>Erase whole step</td></tr>
+    <tr><td><span class="key">Ctrl+E</span> / <span class="key">Ctrl+Shift+E</span></td><td>Expand track (insert empty step between each step) / contract track (remove every second step)</td></tr>
+    <tr><td><span class="key">Ctrl+Plus/Minus</span></td><td>Transpose selected notes one semitone</td></tr>
+    <tr><td><span class="key">Ctrl+Shift+Plus/Minus</span></td><td>Transpose selected notes one octave</td></tr>
+    <tr><td><span class="key">Shift+F3/F4/F5</span></td><td>Clear / copy / paste pattern</td></tr>
+    <tr><td><span class="key">Ctrl+A</span></td><td>Mark whole pattern</td></tr>
+    <tr><td><span class="key">Ctrl+C/X/V</span></td><td>Copy block / copy and clear / paste block. With a marked selection, these follow it: all marked rows of all marked channels.</td></tr>
+    <tr><td><span class="key">Ctrl+Shift+C/X/V</span></td><td>Copy / copy and clear / paste the marked rows of the marked channels</td></tr>
+    <tr><td><span class="key">Ctrl+Shift+F3/F4/F5</span></td><td>Clear / copy / paste the whole pattern of all channels</td></tr>
+    <tr><td><span class="key">Alt+M</span>, <span class="key">Alt+Shift+M</span>, <span class="key">Alt+1..4</span></td><td>Mute channel / mute all / mute channel n</td></tr>
+    <tr><td><span class="key">LShift+Plus/Minus</span></td><td>In-/decrease the &bdquo;add wave&ldquo; (60x) of this channel to preview chord changes <em>(new PT2)</em></td></tr>
+    <tr><td><span class="key">Ctrl+Z</span> / <span class="key">Ctrl+Shift+Z</span></td><td>Undo / Redo</td></tr>
+  </tbody>
+</table>
+<div class="tip">The mouse wheel over a channel scrolls the pattern; clicking on a channel selects that
+channel and enables edit mode.</div>
+<p><strong>Selection over several channels.</strong> <span class="key">Shift+Cursor Down/Up</span> marks rows,
+<span class="key">Shift+Cursor Left/Right</span> marks channels: the selection is the rectangle between the first and
+the last marked row and channel. Copy takes the marked rows of every marked channel, and paste fills as many channels
+as were copied, starting at the channel of the cursor. The <strong>Copy (Selected)</strong> button, the song menu
+entries and <span class="key">Ctrl+Del</span> use the marked rows and channels too.</p>
+<h4 class="subsub" id="patcmd">Pattern command reference</h4>
+<table>
+  <thead><tr><th>Command</th><th>Meaning</th></tr></thead>
+  <tbody>
+  <tr><td><code>0xx</code></td><td>Play 2nd instrument.</td></tr>
+  <tr><td><code>1xx</code></td><td>Slide Up.</td></tr>
+  <tr><td><code>2xx</code></td><td>Slide Down.</td></tr>
+  <tr><td><code>3xx</code></td><td>Tone Portamento.</td></tr>
+  <tr><td><code>4xx</code></td><td>Set Vibrato. Overrides the vibrato of the current instrument and sets its
+      delay to 0.</td></tr>
+  <tr><td><code>5xy</code></td><td>Track Delay. <em>x</em> = volume (0 = off, 0xf = 100%), <em>y</em> = delay in
+      steps. This mutes the next track and plays a delayed copy of the notes of the current track.
+      Use <code>500</code> to stop the delay, otherwise no notes can be played on the next track.
+      Has no effect on the last track.</td></tr>
+  <tr><td><code>6xx</code></td><td>Add Wave <em>(new PT2)</em>. Adds <em>x</em> to the first wave number played
+      by the instrument. The value is reset for the next played instrument. Handy for playing different
+      chord waves with one instrument.</td></tr>
+  <tr><td><code>7xx</code></td><td>Add Wave Override <em>(new PT2)</em>. Like <code>60x</code>, but the value
+      persists until it is erased with <code>700</code> or another instrument is played.</td></tr>
+  <tr><td><code>8xy</code></td><td>Volume Slide, slide-repeat: like <code>Axy</code> (<em>x</em> = up speed,
+      <em>y</em> = down speed), but it also re-applies the channel&rsquo;s last <code>1xx</code>/<code>2xx</code>
+      slide with its value. Example: after <code>201</code>, <code>80f</code> ramps the volume down like
+      <code>A0f</code> <strong>and</strong> slides the pitch down by 1 like <code>201</code>.</td></tr>
+  <tr><td><code>9xx</code></td><td>Set wave play start offset.</td></tr>
+  <tr><td><code>Axy</code></td><td>Volume Ramp (slide): <em>x</em> = up speed, <em>y</em> = down speed.</td></tr>
+  <tr><td><code>Bxx</code></td><td>Position Jump.</td></tr>
+  <tr><td><code>Cxx</code></td><td>Set Volume. <code>0x40</code> is maximum. Multiplied with the volume of the
+      instrument.</td></tr>
+  <tr><td><code>Dxx</code></td><td>Pattern Break.</td></tr>
+  <tr><td><code>EAx</code></td><td>Note off after <em>x</em> sub steps.</td></tr>
+  <tr><td><code>EDx</code></td><td>Note delayed by <em>x</em> sub steps.</td></tr>
+  <tr><td><code>Fxx</code></td><td>Frames waited each step. So <code>F06</code> waits 6 frames
+      until the next note. <code>F00</code> = stop, <code>F2f</code> slowest.
+      <strong>Funk speed:</strong> if <code>Fxx &gt;= 0x30</code> then <code>Fxy</code> sets a different step
+      wait for even steps (<em>x</em>) and odd steps (<em>y</em>).</td></tr>
+  </tbody>
+</table>
+<h4 class="subsub" id="globaledge">Global Edit</h4>
+<p>&bdquo;Edit | Global Edit&ldquo; opens a small window that re&ndash;writes instrument numbers throughout
+the whole song. Only the instrument column is touched, notes and commands stay as they are.</p>
+<table>
+  <thead><tr><th>Button</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Replace Instrument</strong> <em>nn</em> with <em>mm</em></td>
+        <td>Every step that plays instrument <em>nn</em> becomes instrument <em>mm</em>.</td></tr>
+    <tr><td><strong>Swap Instruments</strong> <em>nn</em> with <em>mm</em></td>
+        <td>The two instruments exchange their places: steps with <em>nn</em> get <em>mm</em>, steps
+            with <em>mm</em> get <em>nn</em>.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>Both numbers are entered in <strong>hexadecimal</strong> and range from <code>01</code> to
+      <code>1f</code>.</li>
+  <li>Click the button to apply the change; the status line reports the number of affected steps,
+      for example <code>Replaced 12 times Instrument 01 with 02</code>.</li>
+  <li>Opening the window stores an undo point, so <span class="key">Ctrl+Z</span> restores all
+      instrument numbers as they were before the edit.</li>
+  <li>Only the references in the patterns are changed &mdash; the instrument definitions themselves
+      stay untouched.</li>
+</ul>
+
+<h4 class="subsub" id="arpeggio">Playing arpeggios</h4>
+<p>When a pattern step is marked as arpeggio (<span class="key">Shift+Return</span>), the three command/value
+nibbles are interpreted as <strong>three note offsets</strong> that form an arpeggio together with the base
+note. <strong>You can also enter an arpeggio directly by holding <span class="key">Right Shift</span> and
+pressing the note keys one after another.</strong></p>
+<pre>C-1 01 47C</pre>
+<p>Marked as arpeggio this plays C&ndash;1 with instrument 1 and the notes 4, 7 and C
+(a C&ndash;major chord plus an additional octave). This works like ProTracker arpeggio offsets, but with
+one additional note.</p>
+<p>If you want to create an instrument that plays an arpeggio, but also other notes without arpeggio, you can use the instrument Pattern and use the <code>E0x</code> commands:</p>
+<pre>C-1 &lt;&gt; E00   Play the instrument with base note C-1, add first chord note
+--- &lt;&gt; E01   Play 2nd chord note
+--- &lt;&gt; E02   Play 3rd chord note
+--- &lt;&gt; E03   Play 4th chord note
+--- &lt;&gt; B00   Jump back to start</pre>
+<div class="note">If you used <code>0</code> in a chord definition those notes are skipped for convenience
+(&mdash; unless you use <code>E1x</code>). See also the <code>60x</code> pattern command for playing different
+chord waves with one instrument.</div>
+<h3 class="sub" id="sequence">Sequence editor</h3>
+<p>Top left of the song window. For each of the four tracks you select <strong>which pattern plays</strong>
+at this sequencer step, plus a <strong>transpose value</strong> that is added to all notes of that pattern.</p>
+<pre>001-00    play pattern #1, no transpose
+015-0C    play pattern 15, transpose 0x0C (= +12 semitones = one octave)
+015-FE    play pattern 15, transpose 0xFE (= -2 semitones)</pre>
+<p>Transpose is written in hexadecimal: <code>0x00&ndash;0x7f</code> are positive,
+<code>0x80&ndash;0xff</code> negative.</p>
+<h3>Keys</h3>
+<table>
+  <thead><tr><th>Keys</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><span class="key">RETURN</span></td><td>Go to the pattern editor</td></tr>
+    <tr><td><span class="key">Cursor keys</span></td><td>Move cursor (Shift marks a block)</td></tr>
+    <tr><td><span class="key">Tab</span> / <span class="key">Shift+Tab</span></td><td>Next / previous channel</td></tr>
+    <tr><td><span class="key">Home</span> / <span class="key">End</span></td><td>Jump to sequencer position 0 / last step</td></tr>
+    <tr><td><span class="key">Page Up/Down</span></td><td>Move 8 steps</td></tr>
+    <tr><td><span class="key">Backspace</span></td><td>Delete step (pull the rest up)</td></tr>
+    <tr><td><span class="key">Insert</span> / <span class="key">Shift+Insert</span></td><td>Insert new step here / after current</td></tr>
+    <tr><td><span class="key">Delete</span></td><td>Erase entry (current column)</td></tr>
+    <tr><td><span class="key">Shift+Delete</span></td><td>Erase whole step</td></tr>
+    <tr><td><span class="key">Ctrl+Delete</span></td><td>Clear selected block</td></tr>
+    <tr><td><span class="key">Ctrl+Cursor Left/Right</span></td><td>Decrease / increase the sequence pattern number</td></tr>
+    <tr><td><span class="key">Alt+Left/Right</span></td><td>Swap the sequencer entry with the neighbour channel</td></tr>
+    <tr><td><span class="key">Plus/Minus</span></td><td>Transpose by one semitone</td></tr>
+    <tr><td><span class="key">Ctrl+Plus/Minus</span> or <span class="key">Shift+Plus/Minus</span></td><td>Transpose by one octave</td></tr>
+    <tr><td><span class="key">Ctrl+Shift+Up/Down</span></td><td>Duplicate the step up / down</td></tr>
+    <tr><td><span class="key">Ctrl+U</span></td><td>Enter an unused pattern number and clear it</td></tr>
+    <tr><td><span class="key">Ctrl+K</span></td><td>Enter an unused pattern number and clone the current pattern into it</td></tr>
+    <tr><td><span class="key">Ctrl+A</span></td><td>Mark whole sequencer</td></tr>
+    <tr><td><span class="key">Ctrl+C/X/V</span></td><td>Copy block / copy and clear / paste block</td></tr>
+    <tr><td><span class="key">Shift+F3/F4/F5</span></td><td>Clear / copy / paste the whole row</td></tr>
+    <tr><td><span class="key">Ctrl+Z</span> / <span class="key">Ctrl+Shift+Z</span></td><td>Undo / Redo</td></tr>
+  </tbody>
+</table>
+<h3 class="sub" id="subsongs">Sub songs</h3>
+<p>PreTracker supports multiple songs inside a single <code>.prt</code> file, called <strong>sub songs</strong>
+(up to 31). All sub songs share the same instruments, but each has its own set of patterns and its own
+sequence list. Use the <em>SubSongs</em> and <em>SubSong</em> numbers in the song window to switch.</p>
+</div>
+
+<div class="sec" id="instrument">
+<h2 id="instrument2">Instruments</h2>
+<p>Press the <strong>INSTRUMENTS</strong> button (status bar) or <span class="key">ESC</span> to enter the
+instrument window. Choose an instrument on the left list (or with <span class="key">Ctrl+Cursor Up/Down</span>).
+Instruments are numbered <code>01</code>&ndash;<code>1F</code> (31 instruments).</p>
+<p>Each instrument has a set of default parameters and a 32&ndash;step &bdquo;command pattern&ldquo;
+(see <a href="#inscmd">instrument command pattern</a>).</p>
+<table>
+  <thead><tr><th>Parameter</th><th>Range</th><th>Description</th></tr></thead>
+  <tbody>
+  <tr><td><strong>Wave</strong></td><td>1&ndash;24</td><td>Which wave this instrument plays. Clicking the wave button
+     jumps into the wave editor for that wave. Can be overridden in the pattern (0xx / 6xx / 9xx).</td></tr>
+  <tr><td><strong>Volume</strong> <em>(new PT2)</em></td><td>0&ndash;64</td><td>Default volume, modulated by the
+     <code>Cxx</code> volume command in the track. Overridable in the pattern.</td></tr>
+  <tr><td><strong>Arp Speed</strong> <em>(new PT2)</em></td><td>0&ndash;15</td><td>How many frames to wait until the
+     next note of an arpeggio is played. Overridable in the pattern.</td></tr>
+  <tr><td><strong>ADSR</strong> &ndash; Attack / Decay / Sustain / Release</td><td>0&ndash;255 (Sustain 0&ndash;64)</td>
+     <td>Volume envelope; decay and release are exponential. To start the release phase you must play
+     <strong>Note Off</strong> in the pattern.</td></tr>
+  <tr><td><strong>Vibrato</strong> &ndash; Delay / Depth / Speed</td><td>0&ndash;15 each</td><td>Self&ndash;explanatory.
+     The pattern command <code>4xx</code> overrides it and resets the delay to 0.</td></tr>
+  <tr><td><strong>Delay</strong> &ndash; Delay / Feedback <em>(new PT2)</em></td><td>0&ndash;63 / 0&ndash;15</td>
+     <td>A &bdquo;software&ldquo; delay that re&ndash;plays previously played notes with a given volume and feedback.
+     Two conditions must be true in the track: the volume of the currently played instrument must be
+     below the delay volume, and the pattern step must be empty (<code>--- -- 000</code>).</td></tr>
+  <tr><td><strong>Volume</strong> (delay volume)</td><td>0&ndash;63</td><td>Volume used by the software delay.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub" id="inscmd">Instrument command pattern</h3>
+<p>The command pattern is a tiny pattern that is played every time the instrument is triggered.
+It has notes and commands, just like song patterns. The bottom of the screen lists the available
+commands (see the <a href="#inscmdref">instrument command reference</a> below).</p>
+<ul>
+  <li>All notes of the command pattern are <strong>added</strong> to the note played in the song pattern.</li>
+  <li>Press <span class="key">RETURN</span> on the current step to <strong>fix the note</strong>: the song
+      pattern note is then not added any more. Press <span class="key">RETURN</span> again to reverse.</li>
+  <li>Press <span class="key">Shift+Insert</span> to insert a <strong>substep</strong>, i.e. several commands
+      executed on the same frame. Multiple commands can only operate on a single note, so the note is
+      not shown for them.</li>
+  <li><span class="key">Insert</span> inserts a normal step; jump targets (<code>Bxx</code>) are renumbered
+      automatically.</li>
+</ul>
+<pre>--- &lt; &gt; 000     do nothing
+C-0 &lt; &gt; 001     first note is an offset added to the pattern note (C-0 = no offset), use wave 1
+C-0 &lt;*&gt; 001     with the note locked (Enter), the pattern note does not alter it
+C-1 &lt; &gt; 1F0     add C-1 to the pitch and use the 'Slide up' command</pre>
+<h3>Keys</h3>
+<table>
+  <thead><tr><th>Keys</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><span class="key">RETURN</span></td><td>Enter edit mode / in edit mode: toggle &bdquo;fix note&ldquo;</td></tr>
+    <tr><td><span class="key">Insert</span> / <span class="key">Shift+Insert</span></td><td>Insert step / insert substep</td></tr>
+    <tr><td><span class="key">Shift+F3/F4/F5</span></td><td>Clear / copy / paste instrument</td></tr>
+    <tr><td><span class="key">Ctrl+Z</span> / <span class="key">Ctrl+Shift+Z</span></td><td>Undo / Redo</td></tr>
+    <tr><td><span class="key">Cursor Up/Down</span>, <span class="key">Page Up/Down</span>, <span class="key">Home</span></td><td>Step navigation (16 steps per Page key)</td></tr>
+    <tr><td><span class="key">Space</span></td><td>Stop the instrument preview</td></tr>
+    <tr><td><span class="key">`</span> (backtick)</td><td>Trigger the ADSR release phase of the previewed instrument</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub" id="inscmdref">Instrument command reference</h3>
+<p>Shown at the bottom of the instrument window. All values are hexadecimal.
+For example <code>00a</code> selects wave 10.</p>
+<table>
+  <thead><tr><th>Command</th><th>Meaning</th></tr></thead>
+  <tbody>
+  <tr><td><code>0xx</code></td><td>Select wave (<code>01</code>&ndash;<code>18</code>).
+       <sup><a href="#fn1">*1</a></sup></td></tr>
+  <tr><td><code>1xx</code></td><td>Slide Up (<code>00</code>&ndash;<code>ff</code>).</td></tr>
+  <tr><td><code>2xx</code></td><td>Slide Down (<code>00</code>&ndash;<code>ff</code>).</td></tr>
+  <tr><td><code>30x</code></td><td>ADSR: <em>x</em>=1 release, <em>x</em>=2 restart.</td></tr>
+  <tr><td><code>4xx</code></td><td>Select Wave (no sync) &mdash; the current sample loop position is not reset.
+       <sup><a href="#fn1">*1</a></sup></td></tr>
+  <tr><td><code>5xx</code></td><td>Select Wave &amp; Restart. Instrument pattern command only &mdash; unrelated
+       to the song pattern&rsquo;s <code>5xy</code> Track Delay. Like <code>0xx</code>, but the wave always
+       restarts from the beginning (the sample loop position is reset), so one-shot waves can be retriggered
+       multiple times.
+       <sup><a href="#fn1">*1</a> <a href="#fn2">*2</a></sup></td></tr>
+  <tr><td><code>Axy</code></td><td>Volume Slide.</td></tr>
+  <tr><td><code>Bxy</code></td><td>Jump to pattern position <em>xy</em>.</td></tr>
+  <tr><td><code>Cxx</code></td><td>Set Volume (<code>00</code>&ndash;<code>40</code>).</td></tr>
+  <tr><td><code>E0x</code></td><td>Get pattern arpeggio note <em>x</em> (0&ndash;3).
+       <sup><a href="#fn3">*3</a></sup></td></tr>
+  <tr><td><code>E1x</code></td><td>Like <code>E0x</code>, but no note skip (0&ndash;3).
+       <sup><a href="#fn3">*3</a></sup></td></tr>
+  <tr><td><code>E2x</code></td><td>Add to sample number (0&ndash;f).</td></tr>
+  <tr><td><code>Fxx</code></td><td>Speed.</td></tr>
+  </tbody>
+</table>
+<p class="small" id="fn1">*1 Overrides the instrument&rsquo;s Wave &mdash; the AUTO INSTRUMENT setting is
+      switched off until you change the channel (voice).</p>
+<p class="small" id="fn2">*2 The wave is always started from the beginning (the sample loop position is
+      reset), so one-shot waves can be retriggered multiple times.</p>
+<p class="small" id="fn3">*3 Disables the default arpeggio.</p>
+</div>
+
+<div class="sec" id="waves">
+<h2 id="waves2">Waves &amp; the Wave Patch editor</h2>
+<p>A song can contain up to <strong>24 waves</strong>. All waves are precalculated at song start.
+The waves window header shows <code>Wave nn</code> and the estimated <code>A500 calc time</code> in seconds
+for the current wave.</p>
+<p>The nodes of a patch are described in the <a href="#operators">node reference</a>, the loop settings
+below the patch in the <a href="#loop">sample loop section</a>.</p>
+<div class="note">Precalculation can be slow on an Amiga 500. Use the shortest waves you need and the
+minimum number of nodes to keep precalc time and chip memory low.</div>
+<p><strong>Wavelength</strong> is adjustable from 128 to 32768 in 128 bytes units.</p>
+<h3 id="patch">The Wave Patch</h3>
+<p>A wave patch creates a wave by connecting nodes that have inputs and outputs.
+<strong>Press the right mouse button</strong> inside the patch area to add a node; the node menu lists all
+nodes. Nodes are connected with wires: an input either takes the output of a previous node
+(shown as <em>Buf n</em>) or a literal value. The result of the final node is used as output.</p>
+<ul>
+  <li>Each node produces signed 16&ndash;bit samples (range &minus;32768 / 32767) using 16:16 fixed point
+      math. The final output result is truncated to 8bit.</li>
+  <li>Up to <strong>16 nodes</strong> per wave.</li>
+  <li><em>Get Wave</em> and <em>Chord</em> are not offered for wave&nbsp;1 (a wave may only reference
+      previously generated waves).</li>
+  <li>Wave patches can be stored and loaded as <code>.prw</code> files (menu &bdquo;Wave Patch | Load patch /
+      Save patch&ldquo;).</li>
+  <li><span class="key">Shift+F3/F4/F5</span> clear / copy / paste the patch.</li>
+</ul>
+<h3 id="arrowbuttons">Arrow buttons</h3>
+<p>Most values are edited with arrow buttons. To change values quickly hold <span class="key">Shift</span>
+while clicking the arrow, or hold the <span class="key">right mouse button</span>. To reset a button to its
+default value hold <span class="key">Ctrl</span> while clicking.</p>
+
+<h3 class="sub" id="operators">Node reference</h3>
+<p>Inputs marked <em>in</em> may be wired to a previous node or set to a literal value. Values are
+signed 16&ndash;bit unless a range is given.</p>
+<table class="ops">
+  <thead><tr><th>Node</th><th>Inputs / parameters</th><th>Description</th></tr></thead>
+  <tbody>
+  <tr><td><strong>OSC Saw</strong></td><td>Note, Fine</td><td>Creates a sawtooth wave. <em>Note</em> is shown as
+      note+octave and sets the oscillator frequency; <em>Fine</em> fine&ndash;tunes it in frequency units
+      (hold <span class="key">Ctrl</span> to reset the fine tune).</td></tr>
+  <tr><td><strong>OSC Pulse</strong></td><td>Note, Fine, Duty</td><td>Pulse wave with adjustable duty cycle
+      (0&ndash;0x7fff).</td></tr>
+  <tr><td><strong>OSC Tri</strong></td><td>Note, Fine</td><td>Triangle wave.</td></tr>
+  <tr><td><strong>OSC Sine</strong></td><td>Note, Fine, Phase</td><td>Sine wave, phase 0&ndash;0xffff.</td></tr>
+  <tr><td><strong>OSC Noise</strong></td><td>Note, Fine</td><td>Noise; the frequency value controls the
+      randomization speed.</td></tr>
+  <tr><td><strong>Add</strong></td><td>In 1, In 2</td><td>Adds two inputs (&minus;0x7fff&hellip;0x7fff).</td></tr>
+  <tr><td><strong>Add/2</strong></td><td>In 1, In 2</td><td>Adds two inputs and halves the result.</td></tr>
+  <tr><td><strong>Multiply</strong></td><td>In 1, In 2</td><td>Multiplies two inputs (16:16 fixed point).</td></tr>
+  <tr><td><strong>Xor</strong></td><td>In 1, In 2</td><td>Bitwise XOR of two inputs.</td></tr>
+  <tr><td><strong>Mix</strong></td><td>Input 1, Input 2, Mix</td><td>Blends two inputs by a mix factor.</td></tr>
+  <tr><td><strong>Boost</strong></td><td>Input 1, Boost (0&ndash;15)</td><td>Shifts the signal up (multiplies by
+      2^n).</td></tr>
+  <tr><td><strong>ADSR</strong></td><td>Attack, Decay, Sustain, Wait, Release, Gain (0&ndash;256)</td>
+      <td>Volume envelope: linear attack, exponential decay, sustained volume, wait amount before
+      release, exponential release, overall gain. Defaults 0 / 128 / 0 / 256 / 16 / 256.</td></tr>
+  <tr><td><strong>Distortion</strong></td><td>In, gain</td><td>Boosts the incoming signal and creates new
+      overtones (default gain 24).</td></tr>
+  <tr><td><strong>Filter</strong></td><td>In, Type, Cutoff, Reso.</td><td>Low / High / Band / Notch filter with
+      resonance (resonance 0&ndash;63).</td></tr>
+  <tr><td><strong>Delay</strong></td><td>In, Delay, Feedback</td><td>Delays the so&ndash;far calculated samples,
+      adds the given input and multiplies by feedback. Delay is limited to the wave size.</td></tr>
+  <tr><td><strong>Reverb</strong></td><td>In, Feedback</td><td>Tap&ndash;style reverb over 8 taps.</td></tr>
+  <tr><td><strong>Get Wave</strong></td><td>Wave, Note (&minus;71..71), Finetune (&minus;32..32), Delay, Length</td>
+      <td>Get a previously generated sample, optionally transposed and delayed. The label next to
+      <em>Wave</em> shows the name and size of that wave.</td></tr>
+  <tr><td><strong>Chord</strong></td><td>Wave, Basenote (&minus;48..48), Note 2, Note 3, Note 4 (0&ndash;24)</td>
+      <td>Uses a previously generated sample to create a chord out of up to four note offsets.</td></tr>
+  <tr><td><strong>Loop</strong></td><td>Offset</td><td>Creates a loop from a previously generated sample by
+      crossfading start/end (offset range: half the wave size up to the wave size).</td></tr>
+  <tr><td><strong>Out</strong></td><td>&mdash;</td><td>The implicit final node that writes the generated sample.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub" id="loop">Sample loop section</h3>
+<p>Below the patch is the loop section. It has three modes (dropdown &bdquo;Wave Loop&ldquo;):</p>
+<table>
+  <thead><tr><th>Mode</th><th>Behaviour</th></tr></thead>
+  <tbody>
+  <tr><td><strong>One shot</strong></td><td>Play the sample once without loop.</td></tr>
+  <tr><td><strong>Loop</strong></td><td>Looping sample with <em>Loop Start</em> / <em>Loop End</em>.</td></tr>
+  <tr><td><strong>Subloop</strong></td><td>The subloop is moved each frame through the Loop Start/End points
+      with the given step size. Usually you set the step size to your subloop size (or a multiple of it),
+      or simply 2 to sweep through it.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Parameter</th><th>Range</th><th>Notes</th></tr></thead>
+  <tbody>
+  <tr><td>Play Offset</td><td>0&ndash;0xffff (step 2)</td><td>Where playback starts.</td></tr>
+  <tr><td>Loop Start / Loop End</td><td>0&ndash;0xffff (step 2)</td><td>Loop boundaries.</td></tr>
+  <tr><td>Subloop Len</td><td>2&ndash;0xffff (step 2)</td><td>Size of the moving subloop.</td></tr>
+  <tr><td>Subloop Step</td><td>0&ndash;0xffff (step 2)</td><td>How far the subloop moves each frame.</td></tr>
+  <tr><td>Subloop Wait</td><td>1&ndash;255</td><td>Frames to wait before moving the subloop.</td></tr>
+  </tbody>
+</table>
+<p>Two helpers: a <span class="key">Snap loop start/end</span> checkbox (snaps the boundaries to the
+subloop grid while dragging the loop in the waveform view) and an <em>Autosetup subloop</em> dropdown
+with sizes <code>16, 32, 64, 128, 256, 512</code>.</p>
+<div class="note"><strong>Important:</strong> the size of a loop or subloop defines the tune of your wave if it
+is short enough. If you use a power of two for the loop size (2,4,8,16,32,64,128,256,512,&hellip;) you get a
+base note tuned to C; every doubling of the size lowers the octave by one and vice versa.</div>
+</div>
+
+<div class="sec" id="sfx">
+<h2 id="sfx2">Sound FX</h2>
+<p>Intended for game development. PreTracker supports up to <strong>31 sound fx</strong> (instrument numbers
+<code>21</code>&ndash;<code>3F</code>). They cannot be played from your song &mdash; they are played from the
+Amiga replayer. Sound fx work exactly like normal instruments and use the same waves.</p>
+<p>Open the Sound Fx instrument range with the <strong>Sound Fx</strong> button in the status bar.</p>
+</div>
+
+<div class="sec" id="files">
+<h2 id="files2">Files: load, save, import, export</h2>
+<table>
+  <thead><tr><th>Menu entry</th><th>Extension</th><th>Description</th></tr></thead>
+  <tbody>
+  <tr><td>New Song</td><td>&mdash;</td><td>Reset everything to a new, empty song.</td></tr>
+  <tr><td>New Song (keep Instruments)</td><td>&mdash;</td><td>New song, but keep the current instruments and waves.</td></tr>
+  <tr><td>Load Song <span class="key">Ctrl+L</span></td><td><code>.prt</code></td><td>Load a PreTracker song.</td></tr>
+  <tr><td>Save Song <span class="key">Ctrl+S</span></td><td><code>.prt</code></td><td>Save into the currently used song file.</td></tr>
+  <tr><td>Save Song As...</td><td><code>.prt</code></td><td>Save to a new file name.</td></tr>
+  <tr><td>Import ProTracker</td><td><code>.mod</code></td><td>Import a ProTracker module.</td></tr>
+  <tr><td>Import Ahx</td><td><code>.ahx</code></td><td>Import an AHX module.</td></tr>
+  <tr><td>Export Wav</td><td><code>.wav</code></td><td>Render the song to a WAV file (44100/48000 Hz stereo, 6 s
+      fade&ndash;out appended; the file name gets <code>.wav</code> added automatically).</td></tr>
+  <tr><td>Export Amiga Song</td><td><code>.bin</code></td><td>Write a song that can be used with the Amiga
+      replayer.</td></tr>
+  <tr><td>Export Amiga Executable</td><td>&mdash;</td><td>Create an Amiga executable that plays your song (see
+      <a href="#amiga">Exporting an Amiga executable</a>).</td></tr>
+  <tr><td>Load patch / Save patch</td><td><code>.prw</code></td><td>Load or save a single wave patch.</td></tr>
+  </tbody>
+</table>
+<p>Undo/Redo is kept per window (song, instruments, waves) with up to 64 undo buffers.</p>
+</div>
+
+<div class="sec" id="amiga">
+<h2 id="amiga2">Exporting an Amiga executable</h2>
+<p>This creates an Amiga executable that plays your song. An optimized version of the replayer will be created for your song to keep the exe size as small as possible.</p>
+<ul>
+</ul>
+<p>Credits for the executable:</p>
+<pre>Replayer: Pink/abYSs
+File compression: Shrinkler by Blueberry</pre>
+</div>
+
+<div class="sec" id="prefs">
+<h2 id="prefs2">Preferences</h2>
+<p>Menu &bdquo;Prefs&ldquo; (song window). Settings are stored in <code>prefs.bin</code>.</p>
+<table>
+  <thead><tr><th>Entry</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+  <tr><td>Full Stereo (like AMIGA)</td><td>&mdash;</td><td>Stereo separation 100 % (the Amiga&rsquo;s 4 channels are
+      fully separated left/right).</td></tr>
+  <tr><td>Half Stereo</td><td>&mdash;</td><td>Stereo separation 75 %.</td></tr>
+  <tr><td>Mono</td><td><strong>on</strong></td><td>No stereo separation.</td></tr>
+  <tr><td>Pattern: Steps in Hex</td><td>off</td><td>Show pattern steps as hexadecimal numbers.</td></tr>
+  <tr><td>Pattern: Play from cursor</td><td>off</td><td>Playing with <span class="key">RCtrl</span> starts at the cursor
+      position instead of the song start.</td></tr>
+  <tr><td>Midi Polyphon</td><td><strong>on</strong></td><td>Play the current instrument polyphonically over the
+      four channels when using a MIDI keyboard.</td></tr>
+  <tr><td>Pattern: Pick Instrument Auto</td><td>off</td><td>When enabled, and you go into edit mode then the previous
+      instrument, that was used on this channel, is automatically chosen.</td></tr>
+  <tr><td>Pattern: Compact View</td><td>off</td><td>The rows of the pattern editor are drawn closer together, so the
+      pattern view shows more steps of the pattern at the same height of the window.</td></tr>
+  <tr><td>Pattern: Center Scroll</td><td><strong>on</strong></td><td>The step the cursor stands on is drawn in
+      the middle of the pattern view, and the pattern moves under it. When this is off, the pattern view
+      stands still and scrolls only when the cursor goes over the top or over the bottom of the view: with
+      <em>Pattern: Compact View</em> on a monitor of 1080 pixels and more all the usual 64 steps of a pattern fit in
+      the view, and the view does not scroll at all. While the song plays, the view moves only when the play
+      cursor would leave the steps that can be seen.</td></tr>
+  <tr><td>Scope Window</td><td>off</td><td>Opens or hides the independent scope window with the four channel
+      scope views (see <a href="#scopewindow">Scope window</a>). Closing it hides the window but keeps the
+      views alive; its size, position and open state are stored in the prefs.</td></tr>
+  <tr><td>Background Color</td><td>&mdash;</td><td>Opens a colour picker with <em>Ok</em> / <em>Default</em> /
+      <em>Cancel</em>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="sec" id="midi">
+<h2 id="midi2">MIDI</h2>
+<p>Any midi keyboard connected to your pc should be able to play the current instrument over the four available channels.</p>
+<p>When in edit mode, you can hold <span class="key">RIGHT SHIFT</span> and press the notes of a chord on your midi keyboard, one after another. The notes will be set as arpeggio. This works the same as with a normal keyboard.</p>
+<p>You may want to silence the Sticky Keys notice under Windows, because holding <span class="key">RIGHT SHIFT</span> for a longer time triggers it.</p>
+</div>
+
+<div class="sec" id="keys">
+<h2 id="keys2">Keyboard shortcuts</h2>
+<p>See the tables above for the full per&ndash;area lists. Summary of the most important keys:</p>
+<table>
+  <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+  <tbody>
+  <tr><td><span class="key">Space</span></td><td>Stop song / toggle edit mode</td></tr>
+  <tr><td><span class="key">ESC</span></td><td>Toggle instrument &harr; pattern screen</td></tr>
+  <tr><td><span class="key">1</span>, <span class="key">`</span></td><td>Note Off</td></tr>
+  <tr><td><span class="key">Cursor keys</span></td><td>Navigation</td></tr>
+  <tr><td><span class="key">RETURN</span></td><td>Switch main window / enter edit mode / fix note</td></tr>
+  <tr><td><span class="key">RCtrl</span></td><td>Play song</td></tr>
+  <tr><td><span class="key">RAlt</span></td><td>Play pattern</td></tr>
+  <tr><td><span class="key">Ctrl+Z</span> / <span class="key">Ctrl+Shift+Z</span></td><td>Undo / Redo</td></tr>
+  <tr><td><span class="key">Shift+F3/F4/F5</span></td><td>Clear / copy / paste (pattern, instrument, patch, row)</td></tr>
+  <tr><td><span class="key">Ctrl+C/X/V</span></td><td>Copy block / copy and clear / paste block</td></tr>
+  <tr><td><span class="key">Shift+Cursor</span></td><td>Mark block in pattern / sequencer / instrument steps</td></tr>
+  <tr><td><span class="key">Ctrl+0..9</span></td><td>Set edit skip</td></tr>
+  <tr><td><span class="key">F1-F4</span></td><td>Set octave</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="sec" id="tips">
+<h2 id="tips2">Workflow tips</h2>
+<ul>
+  <li>Start with the waves: build one simple wave per basic sound, then
+      assign them to instruments.</li>
+  <li>Keep waves short and use as few nodes as possible &mdash; precalc time and chip memory both scale
+      with them.</li>
+  <li>Use power&ndash;of&ndash;two loop sizes when you need a C&ndash;tuned base note.</li>
+  <li>Use <code>60x</code> (add wave) plus chord waves to get several chords out of one instrument.</li>
+  <li>Use the software delay (instrument <em>Delay/Feedback</em> + <code>5xy</code>) on empty steps
+      (<code>--- -- 000</code>) for echo effects.</li>
+  <li>Use <em>Global Edit</em> to replace or swap instrument numbers across the whole song.</li>
+  <li>Use <span class="key">Ctrl+K</span> in the sequencer to clone a pattern quickly, and <span class="key">Ctrl+U</span>
+      to grab a free pattern number.</li>
+  <li>If you have a &ge;1080p monitor you can enable in the Prefs <em>Pattern: Compact View</em> and disable
+      <em>Pattern: Center Scroll</em>. This way you can have 64 steps on screen without scrolling.</li>
+</ul>
+</div>
+
+<div class="sec" id="credits">
+<h2 id="credits2">Credits</h2>
+<p>PreTracker Tracker v2.0 &copy; Pink/aBYSs.</p>
+<ul>
+  <li>Thanks to Virgill for some bits used from AmigaKlang (Sin and Distortion).</li>
+  <li>Thanks to 8BitBubsy for his Paula emulation code, it was a great reference.</li>
+  <li>Thanks to Blueberry for Shrinkler (used for packing the exported executables).</li>
+</ul>
+</div>
+
+<div class="foot">PreTracker 2 User Manual</div>
+
+</div><!-- .wrap -->
+</body>
+</html>

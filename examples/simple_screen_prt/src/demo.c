@@ -198,7 +198,7 @@ void demoSplash(unsigned int tornadoOptions) {}
 // --------------------------------------------------------------------------
 
 static TornadoAsset audioList[] = {
-    {.Name = (uint8_t *)"data/aceman_glitch.prt"},
+    {.Name = (uint8_t *)"data/music.bin"},
 };
 
 static void *chipBuffer;
