@@ -42,7 +42,8 @@ If you prefer to supply your own toolchain, any `m68k-amiga-elf-gcc` build based
 On macOS, install vbcc, vasm and vlink via [Homebrew](https://brew.sh/):
 
 ```
-brew install vbcc vasm vlink
+brew tap tditlu/amiga
+brew install tditlu/amiga/vbcc tditlu/amiga/vasm tditlu/amiga/vlink
 ```
 
 These are required regardless of whether you use GCC or VBCC as your C compiler, since assembly files are always processed by vasm and linking is always done by vlink using VBCC's runtime libraries.
